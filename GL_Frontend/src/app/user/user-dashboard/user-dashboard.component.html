@@ -1,0 +1,116 @@
+<app-snackbar></app-snackbar>
+<div
+  class="min-h-screen text-white bg-gradient-to-b from-slate-800 to-slate-700"
+  infiniteScroll
+  [infiniteScrollDistance]="2"
+  [infiniteScrollThrottle]="250"
+  (scrolled)="onScroll()"
+>
+  <div class="max-w-7xl mx-auto px-6 py-10" [class.blur-sm]="creatingEntry || selectedEntry">
+
+    <!-- Header + New Entry button -->
+    <div class="flex items-center justify-center relative">
+      <h2 class="text-3xl sm:text-4xl font-extrabold text-indigo-400 tracking-tight text-center">
+        ⛽ Fueling History
+      </h2>
+      <button
+        class="absolute right-0 top-0 bg-indigo-600 hover:bg-indigo-500 text-white text-sm px-4 py-2 rounded-lg"
+        (click)="openCreateEntry()"
+      >
+        + New Entry
+      </button>
+    </div>
+
+    <!-- Controls -->
+    <div class="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
+      <input
+        [(ngModel)]="search"
+        (input)="onSearchChange()"
+        placeholder="Search by Car Number or Username…"
+        class="bg-slate-900/80 text-slate-100 border border-slate-700 rounded-lg px-4 py-2 w-full sm:w-[540px] outline-none focus:border-indigo-500"
+        type="text"
+      />
+
+      <select
+        (change)="onSortChange($event)"
+        [ngModel]="sortBy"
+        class="bg-slate-900/80 text-slate-100 border border-slate-700 rounded-lg px-4 py-2 w-full sm:w-48 outline-none focus:border-indigo-500"
+      >
+        <option>Latest</option>
+        <option>Oldest</option>
+      </select>
+
+      <button
+        *ngIf="search"
+        (click)="clearSearch()"
+        class="px-4 py-2 rounded-lg border border-slate-700 text-slate-300 hover:bg-slate-900/70"
+      >
+        Clear
+      </button>
+    </div>
+
+    <!-- Cards Grid -->
+    <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <div
+        *ngFor="let entry of filteredEntries; trackBy: trackById"
+        class="cursor-pointer bg-slate-900/80 rounded-xl p-5 border border-slate-700 shadow-md transition-all duration-300
+               hover:shadow-2xl hover:-translate-y-0.5 hover:border-indigo-500"
+        (click)="openDetails(entry)"
+      >
+        <!-- Header -->
+        <div class="flex justify-between items-center mb-4">
+          <span class="text-xl font-semibold text-white flex items-center gap-2">
+            <i class="fa-solid fa-car text-rose-400"></i> {{ entry.carNumberPlate }}
+          </span>
+          <span class="text-sm text-slate-400">
+            {{ entry.entryDateTime | date:'MMM d, y, h:mm a' }}
+          </span>
+        </div>
+
+        <!-- Fuel Type Badge -->
+        <div class="mb-3">
+          <span
+            [ngClass]="{
+              'bg-green-500 text-white': entry.fuelType === 'PETROL',
+              'bg-red-500 text-white': entry.fuelType === 'DIESEL'
+            }"
+            class="inline-block px-3 py-1 text-xs font-bold rounded-full uppercase tracking-wider"
+          >
+            {{ entry.fuelType }}
+          </span>
+        </div>
+
+        <!-- Info -->
+        <div class="text-sm text-slate-300 space-y-1 leading-relaxed">
+          <p><strong class="text-slate-200">Quantity:</strong> {{ entry.fuelQuantity }} L</p>
+          <p><strong class="text-slate-200">Total Cost:</strong> ₹{{ entry.totalCost }}</p>
+          <p>
+            <strong class="text-slate-200">Entered By:</strong>
+            <span class="text-indigo-400 font-medium">
+              {{ entry.username || 'Unknown' }}
+            </span>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Spinner -->
+    <div *ngIf="loading" class="mt-8 flex justify-center">
+      <div class="w-6 h-6 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Details modal -->
+<app-entry-details
+  *ngIf="selectedEntry"
+  [entry]="selectedEntry"
+  (closed)="closeDetails()"
+></app-entry-details>
+
+<!-- Post entry modal -->
+<app-post-entry
+  *ngIf="creatingEntry"
+  (closed)="creatingEntry = false"
+  (created)="submitNewEntry($event)"
+></app-post-entry>

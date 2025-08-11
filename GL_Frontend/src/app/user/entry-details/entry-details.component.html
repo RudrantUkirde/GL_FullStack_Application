@@ -1,0 +1,88 @@
+<!-- Backdrop -->
+<div
+  class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm"
+  (click)="close()"
+>
+  <!-- Modal card -->
+  <div
+    class="bg-slate-900 text-slate-100 rounded-2xl shadow-2xl border border-slate-700 w-[95%] max-w-3xl p-6
+           transform transition-all duration-200"
+    [class.opacity-100]="visible"
+    [class.opacity-0]="!visible"
+    [class.scale-100]="visible"
+    [class.scale-95]="!visible"
+    (click)="$event.stopPropagation()"
+    role="dialog"
+    aria-modal="true"
+  >
+    <!-- Header -->
+    <div class="flex items-start justify-between">
+      <div class="min-w-0">
+        <div class="text-2xl font-semibold flex items-center gap-2">
+          <i class="fa-solid fa-car text-rose-400"></i>
+          <span class="truncate">{{ entry?.carNumberPlate }}</span>
+        </div>
+        <div class="text-sm text-slate-400">
+          {{ entry?.entryDateTime | date:'fullDate' }} • {{ entry?.entryDateTime | date:'shortTime' }}
+        </div>
+      </div>
+
+      <button
+        class="text-slate-400 hover:text-slate-200 text-2xl leading-none"
+        aria-label="Close"
+        (click)="close()"
+      >
+        ×
+      </button>
+    </div>
+
+    <div class="h-px bg-slate-700/60 my-4"></div>
+
+    <!-- Fuel badge + details (uniform rows) -->
+    <div class="mb-2">
+      <span
+        [ngClass]="{
+          'bg-green-500 text-white': entry?.fuelType === 'PETROL',
+          'bg-red-500 text-white': entry?.fuelType === 'DIESEL'
+        }"
+        class="inline-block px-3 py-1 text-xs font-bold rounded-full uppercase tracking-wider"
+      >
+        {{ entry?.fuelType }}
+      </span>
+    </div>
+
+    <div class="grid grid-cols-12 gap-y-2 text-sm">
+      <div class="col-span-5 text-slate-400">Quantity</div>
+      <div class="col-span-7 font-semibold">{{ entry?.fuelQuantity }} L</div>
+
+      <div class="col-span-5 text-slate-400">Total Cost</div>
+      <div class="col-span-7 font-semibold">₹{{ entry?.totalCost }}</div>
+
+      <div class="col-span-5 text-slate-400">Entered By</div>
+      <div class="col-span-7 font-medium text-indigo-400">
+        {{ entry?.username || entry?.user?.username || 'Unknown' }}
+      </div>
+    </div>
+
+    <div class="h-px bg-slate-700/60 my-5"></div>
+
+    <!-- Images at bottom, side-by-side on ≥sm -->
+    <div *ngIf="entry?.imageUrls?.length; else noImages" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <img
+        [src]="entry?.imageUrls[0]"
+        alt="Car"
+        class="w-full h-44 sm:h-52 object-cover rounded-xl border border-slate-700"
+      />
+      <img
+        *ngIf="entry?.imageUrls?.length > 1"
+        [src]="entry?.imageUrls[1]"
+        alt="Fuel Meter"
+        class="w-full h-44 sm:h-52 object-cover rounded-xl border border-slate-700"
+      />
+    </div>
+
+    <ng-template #noImages>
+      <div class="text-sm text-slate-400">No images attached for this entry.</div>
+    </ng-template>
+  </div>
+</div>
